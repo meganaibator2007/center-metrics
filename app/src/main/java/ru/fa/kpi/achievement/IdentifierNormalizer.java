@@ -4,7 +4,8 @@ import java.util.Locale;
 
 /**
  * Нормализация для поиска повторов (ТЗ 5.2, шаг 1): регистр, пробелы, пунктуация,
- * у DOI — префиксы вида https://doi.org/ и doi:, у ссылок — протокол, www и последний слеш.
+ * у DOI — префиксы https://doi.org/, https://www.doi.org/, doi: и «DOI » через пробел,
+ * у ссылок — протокол, www и последний слеш.
  */
 final class IdentifierNormalizer {
 
@@ -17,8 +18,8 @@ final class IdentifierNormalizer {
         String value = raw.trim().toLowerCase(Locale.ROOT);
         String normalized = switch (type) {
             case DOI -> value
-                    .replaceFirst("^(https?://)?(dx\\.)?doi\\.org/", "")
-                    .replaceFirst("^doi:\\s*", "")
+                    .replaceFirst("^(https?://)?(www\\.|dx\\.)?doi\\.org/", "")
+                    .replaceFirst("^doi(:\\s*|\\s+)", "")
                     .replaceAll("\\s+", "");
             case URL -> value
                     .replaceFirst("^https?://", "")
