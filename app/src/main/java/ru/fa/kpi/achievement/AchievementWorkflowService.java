@@ -8,7 +8,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +33,7 @@ import ru.fa.kpi.user.UserService;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 class AchievementWorkflowService {
 
     /** Статусы, которые считаются в лимит повторений показателя за период. */
@@ -44,6 +48,7 @@ class AchievementWorkflowService {
     private final PeriodService periods;
     private final UserService users;
     private final ApplicationEventPublisher events;
+    private final MeterRegistry metrics;
 
     @Transactional
     AchievementDto submit(Long id, Long actorId) {
@@ -73,6 +78,7 @@ class AchievementWorkflowService {
         achievement.setLastComment(null);
         achievement.decide(DecisionAction.SUBMITTED, actorId, achievement.getReviewerKind() == ReviewerKind.DIRECTOR
                 ? "Проверку и утверждение выполняет директор" : null);
+        decided(achievement, DecisionAction.SUBMITTED, actorId);
         return assembler.toDto(achievement);
     }
 
@@ -94,6 +100,7 @@ class AchievementWorkflowService {
         }
         achievement.setStatus(ResultStatus.REVIEWED);
         achievement.decide(DecisionAction.REVIEWED, actorId, trimToNull(comment));
+        decided(achievement, DecisionAction.REVIEWED, actorId);
         return assembler.toDto(achievement);
     }
 
@@ -103,6 +110,7 @@ class AchievementWorkflowService {
         achievement.setStatus(ResultStatus.RETURNED);
         achievement.setLastComment(comment.trim());
         achievement.decide(DecisionAction.RETURNED, actorId, comment.trim());
+        decided(achievement, DecisionAction.RETURNED, actorId);
         return assembler.toDto(achievement);
     }
 
@@ -113,6 +121,7 @@ class AchievementWorkflowService {
         achievement.setLastComment(comment.trim());
         achievement.decide(DecisionAction.REJECTED, actorId, comment.trim());
         events.publishEvent(new AchievementRejected(achievement.getId(), actorId));
+        decided(achievement, DecisionAction.REJECTED, actorId);
         return assembler.toDto(achievement);
     }
 
@@ -132,7 +141,23 @@ class AchievementWorkflowService {
         achievement.setLastComment(null);
         achievement.decide(DecisionAction.APPROVED, actorId, trimToNull(comment));
         events.publishEvent(approved(achievement, actorId));
+        decided(achievement, DecisionAction.APPROVED, actorId);
         return assembler.toDto(achievement);
+    }
+
+    /**
+     * Запись в журнал и счётчик решений kpi_achievement_decisions_total{action}. Только id и статусы:
+     * названия работ, ФИО и комментарии не пишутся.
+     */
+    private void decided(Achievement achievement, DecisionAction action, Long actorId) {
+        log.info("Достижение {}: решение {}, новый статус {} (показатель {}, период {}, проверяет {}, автор решения {})",
+                achievement.getId(), action, achievement.getStatus(), achievement.getIndicatorId(),
+                achievement.getPeriodId(), achievement.getReviewerKind(), actorId);
+        Counter.builder("kpi.achievement.decisions")
+                .description("Решения по маршруту согласования достижений")
+                .tag("action", action.name())
+                .register(metrics)
+                .increment();
     }
 
     private Achievement lock(Long id) {

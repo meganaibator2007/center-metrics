@@ -35,7 +35,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private static final String[] OPEN_API = {"/api/auth/csrf", "/api/auth/login", "/api/health", "/api/info"};
+    private static final String[] OPEN_API = {"/api/auth/csrf", "/api/auth/login", "/api/health", "/api/info", "/api/prometheus"};
 
     @Bean
     SecurityFilterChain securityFilterChain(

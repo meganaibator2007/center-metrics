@@ -8,6 +8,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.MDC;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -46,6 +47,11 @@ class ActiveUserFilter extends OncePerRequestFilter {
             UserDetails actual = load(current.getUsername());
             if (actual != null && actual.isEnabled()) {
                 useForThisRequest(actual);
+                if (actual instanceof CurrentUser user) {
+                    // Для журнала запросов: только внутренний id, без логина и ФИО
+                    request.setAttribute(RequestLoggingFilter.USER_ID, user.getId());
+                    MDC.put(RequestLoggingFilter.USER_ID, String.valueOf(user.getId()));
+                }
                 if (actual instanceof CurrentUser fresh && fresh.isMustChangePassword() && closedUntilPasswordChange(request)) {
                     rejectUntilPasswordChange(request, response);
                     return;

@@ -91,12 +91,16 @@ docker compose -f docker-compose.yml up -d --build  # миграции Flyway п
 curl http://localhost/api/info                      # убедиться, что стоит нужная версия
 ```
 
-## 7. Журналы
+## 7. Журналы и мониторинг
 
 ```bash
-docker compose logs -f backend      # журнал сервера
-docker compose logs --since 10m db  # журнал базы за 10 минут
+docker compose logs -f backend                       # журнал сервера
+docker compose logs backend | grep <requestId>       # все записи одного запроса (номер — в заголовке X-Request-Id и в ошибке 500)
+docker compose logs --since 10m db                   # журнал базы за 10 минут
+docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d   # Prometheus и Grafana
 ```
+
+Показатели, предупреждения и действия по ним — docs/MONITORING.md.
 
 ## 8. Неполадки
 
