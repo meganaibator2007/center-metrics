@@ -7,7 +7,7 @@
     <parent>
         <groupId>ru.fa.kpi</groupId>
         <artifactId>center-metrics</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
+        <version>0.9.0</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -118,6 +118,14 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <!-- Версия и время сборки для GET /api/info: видно, какой выпуск стоит на стенде -->
+                    <execution>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                </executions>
                 <configuration>
                     <excludes>
                         <exclude>

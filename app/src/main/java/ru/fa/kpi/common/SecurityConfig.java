@@ -35,7 +35,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private static final String[] OPEN_API = {"/api/auth/csrf", "/api/auth/login", "/api/health"};
+    private static final String[] OPEN_API = {"/api/auth/csrf", "/api/auth/login", "/api/health", "/api/info"};
 
     @Bean
     SecurityFilterChain securityFilterChain(
@@ -60,7 +60,7 @@ public class SecurityConfig {
                                 exceptionResolver.resolveException(request, response, null, e))
                         .accessDeniedHandler((request, response, e) ->
                                 exceptionResolver.resolveException(request, response, null, e)))
-                .addFilterBefore(new ActiveUserFilter(users), AnonymousAuthenticationFilter.class);
+                .addFilterBefore(new ActiveUserFilter(users, exceptionResolver), AnonymousAuthenticationFilter.class);
         return http.build();
     }
 
