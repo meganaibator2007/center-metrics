@@ -13,7 +13,7 @@
 
     <groupId>ru.fa.kpi</groupId>
     <artifactId>center-metrics</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.9.0</version>
     <packaging>pom</packaging>
 
     <name>center-metrics</name>
