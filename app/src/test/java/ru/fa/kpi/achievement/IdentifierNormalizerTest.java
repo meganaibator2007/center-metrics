@@ -20,6 +20,18 @@ class IdentifierNormalizerTest {
         assertThat(IdentifierNormalizer.identifier(IdentifierType.DOI, raw)).isEqualTo("10.1000/abc.1");
     }
 
+    /** Формы записи DOI из списков литературы и сайтов издательств (ТК-07, риск Р-4). */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "doi.org/10.1000/abc.1",
+            "https://www.doi.org/10.1000/abc.1",
+            "DOI 10.1000/abc.1",
+            "doi 10.1000/ABC.1"
+    })
+    void doiFromCitationsAndPublisherLinksGivesSameKey(String raw) {
+        assertThat(IdentifierNormalizer.identifier(IdentifierType.DOI, raw)).isEqualTo("10.1000/abc.1");
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "https://www.Journal.example/article/1/",
