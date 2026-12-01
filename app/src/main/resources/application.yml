@@ -44,18 +44,28 @@ app:
     login: ${ADMIN_LOGIN:}
     password: ${ADMIN_PASSWORD:}
 
-# Проверка сервера: GET /api/health
+# Проверка сервера: GET /api/health, версия выпуска: GET /api/info,
+# метрики для Prometheus: GET /api/prometheus — только внутри сети Docker, nginx его наружу не пускает
 management:
   endpoints:
     web:
       base-path: /api
       exposure:
-        include: health
+        include: health, info, prometheus
       discovery:
         enabled: false
   endpoint:
     health:
       show-details: never
+  metrics:
+    tags:
+      application: center-metrics
+    distribution:
+      # Гистограмма времени ответа: из неё Prometheus считает 95-й процентиль
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 300ms, 1s, 3s
 
 # Swagger UI: /swagger-ui.html
 springdoc:
@@ -66,3 +76,9 @@ springdoc:
       - name: Реализовано в коде
         url: /v3/api-docs
     urls-primary-name: Контракт API
+
+# Журнал: время, уровень, номер запроса и id пользователя (RequestLoggingFilter), компонент, сообщение.
+# Для сбора в JSON задайте LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs — номер запроса и пользователь попадут в поля.
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%X{requestId:-}] [user:%X{userId:-}] %-32.32logger{31} : %m%n%wEx"

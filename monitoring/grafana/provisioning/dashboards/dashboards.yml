@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: center-metrics
+    folder: center-metrics
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
