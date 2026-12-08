@@ -9,31 +9,33 @@ final class IndicatorMapper {
     private IndicatorMapper() {
     }
 
+    /** Показатель с редакцией: поля редакции берутся из {@link #toDto(IndicatorVersion)}, список полей один. */
     static IndicatorDto toDto(Indicator indicator, IndicatorVersion version) {
+        IndicatorVersionDto v = toDto(version);
         return new IndicatorDto(
                 indicator.getId(),
                 indicator.getCode(),
-                version.getName(),
+                v.name(),
                 indicator.getCategory(),
-                version.getEvaluationType(),
-                version.getUnit(),
-                version.getBasePoints(),
-                version.getAccrualMethod(),
-                version.getAchievementType(),
-                version.getTargetValue(),
-                version.isPercent(),
-                version.getDirection(),
-                version.getCoefficient(),
-                version.getMaxPoints(),
-                version.getMaxRepeats(),
-                version.isRequiresProgram(),
-                version.getEvidence(),
-                version.getMethodology(),
-                version.isRequired(),
-                version.isEvidenceRequired(),
-                version.getVersionNo(),
-                version.getValidFrom(),
-                version.getValidTo(),
+                v.evaluationType(),
+                v.unit(),
+                v.basePoints(),
+                v.accrualMethod(),
+                v.achievementType(),
+                v.targetValue(),
+                v.percent(),
+                v.direction(),
+                v.coefficient(),
+                v.maxPoints(),
+                v.maxRepeats(),
+                v.requiresProgram(),
+                v.evidence(),
+                v.methodology(),
+                v.required(),
+                v.evidenceRequired(),
+                v.version(),
+                v.validFrom(),
+                v.validTo(),
                 indicator.isArchived());
     }
 
