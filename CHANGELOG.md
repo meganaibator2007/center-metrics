@@ -9,6 +9,10 @@
 - Метрики Prometheus (`/api/prometheus`, снаружи закрыт в nginx), счётчик решений `kpi_achievement_decisions_total`
 - `docker-compose.monitoring.yml`: Prometheus с правилами предупреждений и Grafana с панелью; учебная нагрузка `monitoring/scenario.py`
 
+- Статический анализ PMD 7.30 и CPD в `./mvnw verify` (`config/pmd/`), критические нарушения останавливают сборку
+- Quality Gate в CI: показатели качества (`scripts/quality_metrics.py`) сравниваются с исходной оценкой `config/quality/baseline.json`
+- docs/QUALITY.md: показатели, исходная оценка, Quality Backlog, условия допуска изменений
+
 ### Изменения конфигурации
 - Новая переменная `GRAFANA_PASSWORD` — только при запуске мониторинга
 

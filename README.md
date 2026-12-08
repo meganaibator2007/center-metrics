@@ -10,6 +10,7 @@
 - [Версии и выпуски](docs/RELEASES.md) и [список изменений](CHANGELOG.md)
 - [Инциденты](docs/INCIDENTS.md): порядок обработки и разборы
 - [Мониторинг](docs/MONITORING.md): показатели, журнал, Prometheus и Grafana, предупреждения, SLI/SLO
+- [Качество кода](docs/QUALITY.md): показатели, статический анализ PMD, исходная оценка, Quality Gate
 
 ## Как устроено
 

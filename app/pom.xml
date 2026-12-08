@@ -161,6 +161,52 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Статический анализ (семинар 15): PMD + CPD, правила config/pmd/ruleset.xml.
+                 Отчёты: target/pmd.xml, target/cpd.xml, target/reports/pmd.html.
+                 Quality Gate: нарушения приоритета 1–2 и дубли от 100 токенов останавливают verify. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>${pmd-plugin.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-java</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>net.sourceforge.pmd</groupId>
+                        <artifactId>pmd-core</artifactId>
+                        <version>${pmd.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <rulesets>
+                        <ruleset>${maven.multiModuleProjectDirectory}/config/pmd/${quality.ruleset}.xml</ruleset>
+                    </rulesets>
+                    <targetJdk>${java.version}</targetJdk>
+                    <targetDirectory>${project.build.directory}/${quality.ruleset}</targetDirectory>
+                    <includeTests>false</includeTests>
+                    <linkXRef>false</linkXRef>
+                    <format>xml</format>
+                    <minimumTokens>100</minimumTokens>
+                    <printFailingErrors>true</printFailingErrors>
+                    <failurePriority>2</failurePriority>
+                    <excludeRoots>
+                        <excludeRoot>target/generated-sources</excludeRoot>
+                    </excludeRoots>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>quality-gate</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                            <goal>cpd</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>

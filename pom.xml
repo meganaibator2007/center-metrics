@@ -29,6 +29,10 @@
         <spring-modulith.version>2.1.2</spring-modulith.version>
         <springdoc.version>3.2.0</springdoc.version>
         <jacoco.version>0.8.16</jacoco.version>
+        <pmd-plugin.version>3.28.0</pmd-plugin.version>
+        <pmd.version>7.30.0</pmd.version>
+        <!-- ruleset — проверка (Quality Gate), metrics — только измерение -->
+        <quality.ruleset>ruleset</quality.ruleset>
     </properties>
 
     <dependencyManagement>

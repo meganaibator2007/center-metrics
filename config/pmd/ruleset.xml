@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Правила статического анализа бэкенда (семинар 15, docs/QUALITY.md).
+  Состав: ошибки (errorprone), многопоточность, безопасность, лучшие практики,
+  производительность и правила сложности/размера из design с порогами под проект.
+  Приоритеты PMD: 1–2 — критические (блокируют слияние), 3 — существенные, 4–5 — замечания.
+-->
+<ruleset name="center-metrics"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Правила PMD для center-metrics</description>
+
+    <exclude-pattern>.*/target/generated-sources/.*</exclude-pattern>
+
+    <rule ref="category/java/errorprone.xml">
+        <!-- Сообщения об ошибках и логи у нас на русском, литералы повторяются осознанно -->
+        <exclude name="AvoidDuplicateLiterals"/>
+        <!-- Lombok и JPA: поля сущностей с именами, совпадающими с классом, — норма -->
+        <exclude name="AvoidFieldNameMatchingTypeName"/>
+        <exclude name="AvoidFieldNameMatchingMethodName"/>
+        <!-- Тесты исключены из анализа, правило про assert в JUnit неприменимо -->
+        <exclude name="JUnitSpelling"/>
+        <exclude name="JUnitStaticSuite"/>
+        <!-- Транзакционные сервисы Spring без состояния: правило даёт ложные срабатывания -->
+        <exclude name="NullAssignment"/>
+        <!-- Ниже переопределены с приоритетом 2 (критические) -->
+        <exclude name="UseEqualsToCompareStrings"/>
+        <exclude name="CompareObjectsWithEquals"/>
+        <exclude name="EmptyCatchBlock"/>
+        <exclude name="ReturnFromFinallyBlock"/>
+        <exclude name="DoNotThrowExceptionInFinally"/>
+        <exclude name="EqualsNull"/>
+        <exclude name="BrokenNullCheck"/>
+        <exclude name="MisplacedNullCheck"/>
+        <exclude name="UnconditionalIfStatement"/>
+        <exclude name="CloseResource"/>
+        <exclude name="ImplicitSwitchFallThrough"/>
+        <exclude name="JumbledIncrementer"/>
+        <exclude name="OverrideBothEqualsAndHashcode"/>
+        <exclude name="AssignmentInOperand"/>
+        <exclude name="ReturnEmptyCollectionRatherThanNull"/>
+    </rule>
+
+    <rule ref="category/java/multithreading.xml">
+        <!-- Spring-бины — синглтоны без изменяемого состояния; volatile/synchronized не нужны -->
+        <exclude name="UseConcurrentHashMap"/>
+        <exclude name="DoNotUseThreads"/>
+        <exclude name="DoubleCheckedLocking"/>
+        <exclude name="NonThreadSafeSingleton"/>
+        <exclude name="UnsynchronizedStaticFormatter"/>
+    </rule>
+
+
+    <!-- Критические нарушения (приоритет 2): вероятная ошибка в работе программы —
+         сравнение строк через ==, проглоченное исключение, незакрытый ресурс, гонки.
+         Любое такое нарушение останавливает ./mvnw verify (failurePriority = 2). -->
+    <rule ref="category/java/errorprone.xml/UseEqualsToCompareStrings"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/CompareObjectsWithEquals"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ReturnFromFinallyBlock"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/DoNotThrowExceptionInFinally"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/EqualsNull"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/BrokenNullCheck"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/MisplacedNullCheck"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/UnconditionalIfStatement"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/CloseResource"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/JumbledIncrementer"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/OverrideBothEqualsAndHashcode"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/AssignmentInOperand"><priority>2</priority></rule>
+    <rule ref="category/java/errorprone.xml/ReturnEmptyCollectionRatherThanNull"><priority>2</priority></rule>
+    <rule ref="category/java/multithreading.xml/DoubleCheckedLocking"><priority>2</priority></rule>
+    <rule ref="category/java/multithreading.xml/NonThreadSafeSingleton"><priority>2</priority></rule>
+    <rule ref="category/java/multithreading.xml/UnsynchronizedStaticFormatter"><priority>2</priority></rule>
+    <rule ref="category/java/security.xml/HardCodedCryptoKey"><priority>2</priority></rule>
+    <rule ref="category/java/security.xml/InsecureCryptoIv"><priority>2</priority></rule>
+
+    <rule ref="category/java/bestpractices.xml">
+        <!-- Логи с параметрами пишутся через SLF4J {}, guard не нужен -->
+        <exclude name="GuardLogStatement"/>
+        <!-- Тесты не анализируются -->
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+        <exclude name="UnitTestShouldIncludeAssert"/>
+    </rule>
+
+    <rule ref="category/java/performance.xml">
+        <exclude name="AvoidInstantiatingObjectsInLoops"/>
+    </rule>
+
+    <!-- Сложность и размер: пороги по рекомендациям PMD, обоснование — docs/QUALITY.md -->
+    <rule ref="category/java/design.xml/CyclomaticComplexity">
+        <properties>
+            <property name="methodReportLevel" value="10"/>
+            <property name="classReportLevel" value="80"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="reportLevel" value="15"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/NPathComplexity"/>
+    <rule ref="category/java/design.xml/NcssCount">
+        <properties>
+            <property name="methodReportLevel" value="40"/>
+            <property name="classReportLevel" value="300"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/GodClass"/>
+    <rule ref="category/java/design.xml/CouplingBetweenObjects"/>
+    <rule ref="category/java/design.xml/ExcessiveParameterList"/>
+    <rule ref="category/java/design.xml/ExcessivePublicCount"/>
+    <rule ref="category/java/design.xml/TooManyMethods"/>
+    <rule ref="category/java/design.xml/TooManyFields"/>
+    <rule ref="category/java/design.xml/AvoidDeeplyNestedIfStmts"/>
+    <rule ref="category/java/design.xml/SimplifyBooleanReturns"/>
+    <rule ref="category/java/design.xml/SingularField"/>
+    <rule ref="category/java/design.xml/ImmutableField"/>
+    <rule ref="category/java/design.xml/AvoidThrowingRawExceptionTypes"/>
+</ruleset>

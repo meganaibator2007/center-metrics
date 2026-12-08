@@ -1,14 +1,15 @@
-# Проверки на каждый push в dev/main и на каждый pull request (US-03, T-09 – T-11).
+# Проверки на каждый push в dev/main и на каждый pull request в любую ветку (US-03, T-09 – T-11).
 # Сервер: сборка и все тесты, включая интеграционные с PostgreSQL в Testcontainers
-# (на раннерах GitHub Docker есть, поэтому такие тесты не пропускаются), плюс отчёт о покрытии JaCoCo.
+# (на раннерах GitHub Docker есть, поэтому такие тесты не пропускаются), плюс отчёт о покрытии JaCoCo,
+# статический анализ PMD/CPD и Quality Gate (docs/QUALITY.md).
 # Клиент: проверка типов, сборка и линтер.
 name: CI
 
 on:
   push:
     branches: [dev, main]
+  # Любой pull request, в том числе в промежуточные ветки (улучшения поверх T-15-quality и т. п.)
   pull_request:
-    branches: [dev, main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,7 +17,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Сервер — сборка и тесты
+    name: Сервер — сборка, тесты, качество кода
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -28,10 +29,19 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Сборка и тесты (./mvnw verify)
+      - name: Сборка, тесты, PMD без критических нарушений (./mvnw verify)
         run: ./mvnw -B verify
 
-      - name: Отчёты о тестах и покрытии
+      - name: Измерение сложности и размера (PMD, набор metrics)
+        run: ./mvnw -B -pl app -DskipTests pmd:pmd -Dquality.ruleset=metrics
+
+      - name: Quality Gate
+        run: |
+          python3 scripts/quality_metrics.py --json app/target/quality.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/quality_gate.py app/target/quality.json config/quality/baseline.json | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+
+      - name: Отчёты о тестах, покрытии и анализе
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -39,6 +49,9 @@ jobs:
           path: |
             app/target/surefire-reports/
             app/target/site/jacoco/
+            app/target/ruleset/
+            app/target/reports/
+            app/target/quality.json
           retention-days: 14
 
   frontend:

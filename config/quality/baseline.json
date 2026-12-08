@@ -1,0 +1,33 @@
+{
+  "measured_at": "2026-12-08",
+  "source_commit": "2ecb42f (ветка T-14-observability, версия 0.9.0 + мониторинг)",
+  "tools": {
+    "pmd": "7.30.0",
+    "maven-pmd-plugin": "3.28.0",
+    "jacoco": "0.8.16",
+    "jdk": "Temurin 25.0.5.1",
+    "ruleset": "config/pmd/ruleset.xml",
+    "cpd_minimum_tokens": 100
+  },
+  "scope": "app/src/main/java (137 файлов); тесты, сгенерированный код и фронтенд не входят",
+  "values": {
+    "methods": 343,
+    "cc_avg": 1.89,
+    "cc_max": 13,
+    "methods_cc_over_10": 4,
+    "duplication_blocks": 1,
+    "duplication_lines": 36,
+    "duplication_percent": 0.61,
+    "violations_total": 45,
+    "violations_critical": 0,
+    "violations_major": 42,
+    "violations_minor": 3,
+    "violations_per_kloc": 7.6,
+    "coverage_lines": 85.1,
+    "coverage_branches": 56.3,
+    "files": 137,
+    "lines": 5946,
+    "avg_method_ncss": 4.1,
+    "classes_over_300_lines": 2
+  }
+}
