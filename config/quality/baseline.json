@@ -1,6 +1,6 @@
 {
   "measured_at": "2026-12-08",
-  "source_commit": "2ecb42f (ветка T-14-observability, версия 0.9.0 + мониторинг)",
+  "source_commit": "release/1.0.0 после слияния Q2, Q3, PI25_VAK-143 (коммит 8ba7e9a)",
   "tools": {
     "pmd": "7.30.0",
     "maven-pmd-plugin": "3.28.0",
@@ -11,23 +11,49 @@
   },
   "scope": "app/src/main/java (137 файлов); тесты, сгенерированный код и фронтенд не входят",
   "values": {
-    "methods": 343,
-    "cc_avg": 1.89,
+    "methods": 347,
+    "cc_avg": 1.88,
     "cc_max": 13,
-    "methods_cc_over_10": 4,
-    "duplication_blocks": 1,
-    "duplication_lines": 36,
-    "duplication_percent": 0.61,
-    "violations_total": 45,
+    "methods_cc_over_10": 3,
+    "duplication_blocks": 0,
+    "duplication_lines": 0,
+    "duplication_percent": 0.0,
+    "violations_total": 43,
     "violations_critical": 0,
-    "violations_major": 42,
+    "violations_major": 40,
     "violations_minor": 3,
-    "violations_per_kloc": 7.6,
-    "coverage_lines": 85.1,
-    "coverage_branches": 56.3,
+    "violations_per_kloc": 7.2,
+    "coverage_lines": 88.9,
+    "coverage_branches": 62.7,
     "files": 137,
-    "lines": 5946,
+    "lines": 5971,
     "avg_method_ncss": 4.1,
     "classes_over_300_lines": 2
-  }
+  },
+  "history": [
+    {
+      "measured_at": "2026-12-08",
+      "source_commit": "2ecb42f (ветка T-14-observability, версия 0.9.0 + мониторинг)",
+      "values": {
+        "methods": 343,
+        "cc_avg": 1.89,
+        "cc_max": 13,
+        "methods_cc_over_10": 4,
+        "duplication_blocks": 1,
+        "duplication_lines": 36,
+        "duplication_percent": 0.61,
+        "violations_total": 45,
+        "violations_critical": 0,
+        "violations_major": 42,
+        "violations_minor": 3,
+        "violations_per_kloc": 7.6,
+        "coverage_lines": 85.1,
+        "coverage_branches": 56.3,
+        "files": 137,
+        "lines": 5946,
+        "avg_method_ncss": 4.1,
+        "classes_over_300_lines": 2
+      }
+    }
+  ]
 }

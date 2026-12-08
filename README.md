@@ -1,6 +1,8 @@
 # center-metrics
 Система учёта показателей эффективности сотрудников: достижения, баллы, цели РОП, согласование и отчётность
 
+Текущая версия — **1.0.0** ([что вошло и чего ещё нет](CHANGELOG.md)).
+
 ## Документы
 
 - [Архитектура](docs/ARCHITECTURE.md): три контейнера, пакеты, кто от кого зависит, миграции, мапперы
@@ -11,6 +13,8 @@
 - [Инциденты](docs/INCIDENTS.md): порядок обработки и разборы
 - [Мониторинг](docs/MONITORING.md): показатели, журнал, Prometheus и Grafana, предупреждения, SLI/SLO
 - [Качество кода](docs/QUALITY.md): показатели, статический анализ PMD, исходная оценка, Quality Gate
+- [Руководство оператора](docs/USER_GUIDE.md): работа сотрудника, РОП, директора и администратора
+- [Матрица прослеживаемости](docs/TRACEABILITY.md), [протокол испытаний](docs/TEST_REPORT.md), [комплект документации](docs/DOCUMENTATION.md)
 
 ## Как устроено
 
@@ -21,7 +25,7 @@
 Нужен только Docker. Java, Maven и Node.js ставить не надо: всё собирается внутри контейнеров.
 
 ```bash
-cp .env.example .env
+cp .env.example .env        # задайте свои пароли вместо change-me-…
 docker compose -f docker-compose.yml up -d --build
 ```
 
@@ -44,7 +48,15 @@ Maven ставить не нужно: проект собирается чере
 
 В Windows (cmd, PowerShell) вместо `./mvnw` — `mvnw.cmd`.
 
-Тест `KpiApplicationTests` поднимает PostgreSQL в Docker через Testcontainers. Если Docker не запущен, тест пропускается, остальные проходят.
+`verify` также запускает статический анализ PMD: критические нарушения останавливают сборку. Показатели качества и Quality Gate — как в CI:
+
+```bash
+./mvnw -pl app -DskipTests pmd:pmd -Dquality.ruleset=metrics
+python3 scripts/quality_metrics.py --json app/target/quality.json
+python3 scripts/quality_gate.py app/target/quality.json config/quality/baseline.json
+```
+
+Тесты `*FlowTests`, `*ConcurrencyTests` и `KpiApplicationTests` поднимают PostgreSQL в Docker через Testcontainers. Если Docker не запущен, они пропускаются, остальные проходят; в CI Docker есть, поэтому там они выполняются всегда.
 
 ## Запуск
 

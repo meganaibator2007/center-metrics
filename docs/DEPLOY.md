@@ -69,7 +69,7 @@ docker compose up -d --build
 ```bash
 docker compose ps                                   # у всех трёх контейнеров статус healthy / running
 curl http://localhost/api/health                    # {"status":"UP"}
-curl http://localhost/api/info                      # версия выпуска, например "version":"0.9.0"
+curl http://localhost/api/info                      # версия выпуска, например "version":"1.0.0"
 ```
 
 Откройте `http://localhost` (или `http://<адрес-стенда>:<WEB_PORT>`) и войдите под `ADMIN_LOGIN` / `ADMIN_PASSWORD`.
@@ -86,7 +86,7 @@ docker compose down -v              # удалить ВСЁ, включая ба
 Обновление до новой версии:
 
 ```bash
-git fetch --tags && git checkout v0.9.0            # нужный выпуск
+git fetch --tags && git checkout v1.0.0            # нужный выпуск
 docker compose -f docker-compose.yml up -d --build  # миграции Flyway применятся при старте бэкенда сами
 curl http://localhost/api/info                      # убедиться, что стоит нужная версия
 ```
@@ -120,3 +120,7 @@ docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d   # 
 | Дата | Кто проверял | Окружение | Результат | Замечания |
 |---|---|---|---|---|
 | | | | | |
+
+Проверка при подготовке выпуска 1.0.0 (не заменяет проверку новым участником): 08.12.2026, Linux, Docker 29.10 — стек из
+`docker-compose.yml` поднят за 47 с, все контейнеры `healthy`, `/api/info` = 1.0.0, основной сценарий прошёл 89 раз без
+ошибок (docs/TEST_REPORT.md, раздел 4). Образы собирались из готовых артефактов той же версии, сборка из исходников не проверялась.

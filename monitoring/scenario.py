@@ -64,7 +64,9 @@ def login(base, user, password, new_password=None):
         status, _, _ = client.call("POST", "/api/auth/login", {"login": user, "password": new_password})
         return client if status == 200 else None
     if status == 200 and new_password:
-        client.call("POST", "/api/auth/password", {"currentPassword": password, "newPassword": new_password})
+        changed, body, _ = client.call("POST", "/api/auth/password", {"currentPassword": password, "newPassword": new_password})
+        if changed != 204:
+            sys.exit(f"Новый пароль администратора не принят ({changed}): {body}")
     return client if status == 200 else None
 
 
