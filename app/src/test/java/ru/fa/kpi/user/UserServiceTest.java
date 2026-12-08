@@ -262,4 +262,79 @@ class UserServiceTest {
         assertThatThrownBy(() -> service.createFirstAdmin("Bad Login", "admin"))
                 .isInstanceOf(FieldValidationException.class);
     }
+
+    // Проверка анкеты сотрудника (PI25_VAK-150): фиксируют поведение до разбиения validate
+
+    private static UserRequest request(Long departmentId, Set<Long> programIds, Set<Role> roles,
+                                       Set<Long> reviewPrograms, Long managerId) {
+        return new UserRequest("Иванова", "Анна", null, "a.ivanova", roles, Set.of(Category.PPS), departmentId, null,
+                programIds, reviewPrograms, Set.of(), managerId, null, "secret-123");
+    }
+
+    @Test
+    void unknownDepartmentIsFieldError() {
+        when(departments.existsById(9L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.create(request(9L, Set.of(), Set.of(Role.EMPLOYEE), null, null), 1L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getErrors()).containsOnlyKeys("departmentId"));
+    }
+
+    @Test
+    void unknownOwnProgramIsFieldError() {
+        when(programs.findAllById(Set.of(4L))).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.create(request(null, Set.of(4L), Set.of(Role.EMPLOYEE), null, null), 1L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getErrors()).containsOnlyKeys("programIds"));
+    }
+
+    @Test
+    void employeeCannotBeOwnManager() {
+        when(users.findById(7L)).thenReturn(Optional.of(existing(Role.EMPLOYEE)));
+
+        assertThatThrownBy(() -> service.update(7L, request(null, Set.of(), Set.of(Role.EMPLOYEE), null, 7L), 1L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getErrors())
+                                .containsExactly(java.util.Map.entry("managerId", "Сотрудник не может быть своим руководителем")));
+    }
+
+    @Test
+    void unknownManagerIsFieldError() {
+        when(users.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.create(request(null, Set.of(), Set.of(Role.EMPLOYEE), null, 99L), 1L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getErrors())
+                                .containsExactly(java.util.Map.entry("managerId", "Руководитель не найден")));
+    }
+
+    @Test
+    void existingManagerAndDepartmentPass() {
+        saveAssignsId();
+        when(departments.existsById(9L)).thenReturn(true);
+        when(users.existsById(99L)).thenReturn(true);
+        when(passwordEncoder.encode(any())).thenReturn("hash");
+
+        UserDto dto = service.create(request(9L, Set.of(), Set.of(Role.EMPLOYEE), null, 99L), 1L);
+
+        assertThat(dto.id()).isEqualTo(7L);
+    }
+
+    @Test
+    void allFieldErrorsAreReportedTogether() {
+        when(departments.existsById(9L)).thenReturn(false);
+        when(programs.findAllById(anySet())).thenReturn(List.of());
+        when(users.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.create(
+                request(9L, Set.of(4L), Set.of(Role.REVIEWER), Set.of(5L), 99L), 1L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getErrors()).containsOnly(
+                                java.util.Map.entry("departmentId", "Подразделение не найдено"),
+                                java.util.Map.entry("programIds", "Образовательная программа не найдена"),
+                                java.util.Map.entry("reviewProgramIds", "Образовательная программа не найдена"),
+                                java.util.Map.entry("managerId", "Руководитель не найден")));
+        verify(users, never()).save(any());
+    }
 }
