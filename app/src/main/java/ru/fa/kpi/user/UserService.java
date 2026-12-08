@@ -27,6 +27,7 @@ import ru.fa.kpi.common.NotFoundException;
 public class UserService {
 
     private static final String LOGIN_TAKEN = "Логин уже занят";
+    private static final String PROGRAM_NOT_FOUND = "Образовательная программа не найдена";
     private static final String EXTERNAL_ID_TAKEN = "Внешний идентификатор уже занят";
 
     private final UserRepository users;
@@ -206,28 +207,50 @@ public class UserService {
         return users.findById(id).orElseThrow(() -> new NotFoundException("Сотрудник " + id + " не найден"));
     }
 
+    /** Ссылки анкеты, которые нельзя проверить аннотациями: все ошибки собираются и возвращаются вместе. */
     private void validate(UserRequest request, Long userId) {
         Map<String, String> errors = new LinkedHashMap<>();
-        if (request.departmentId() != null && !departments.existsById(request.departmentId())) {
-            errors.put("departmentId", "Подразделение не найдено");
-        }
-        if (!programsExist(request.programIds())) {
-            errors.put("programIds", "Образовательная программа не найдена");
-        }
-        if (request.roles().contains(Role.REVIEWER) && isEmpty(request.reviewProgramIds())) {
-            errors.put("reviewProgramIds", "Укажите программы, результаты которых проверяет РОП");
-        } else if (request.roles().contains(Role.REVIEWER) && !programsExist(request.reviewProgramIds())) {
-            errors.put("reviewProgramIds", "Образовательная программа не найдена");
-        }
-        if (request.managerId() != null) {
-            if (request.managerId().equals(userId)) {
-                errors.put("managerId", "Сотрудник не может быть своим руководителем");
-            } else if (!users.existsById(request.managerId())) {
-                errors.put("managerId", "Руководитель не найден");
-            }
-        }
+        checkDepartment(request.departmentId(), errors);
+        checkPrograms(request.programIds(), errors);
+        checkReviewPrograms(request, errors);
+        checkManager(request.managerId(), userId, errors);
         if (!errors.isEmpty()) {
             throw new FieldValidationException(errors);
+        }
+    }
+
+    private void checkDepartment(Long departmentId, Map<String, String> errors) {
+        if (departmentId != null && !departments.existsById(departmentId)) {
+            errors.put("departmentId", "Подразделение не найдено");
+        }
+    }
+
+    private void checkPrograms(Set<Long> programIds, Map<String, String> errors) {
+        if (!programsExist(programIds)) {
+            errors.put("programIds", PROGRAM_NOT_FOUND);
+        }
+    }
+
+    /** РОП проверяет результаты только своих программ, поэтому без программ роль не назначается. */
+    private void checkReviewPrograms(UserRequest request, Map<String, String> errors) {
+        if (!request.roles().contains(Role.REVIEWER)) {
+            return;
+        }
+        if (isEmpty(request.reviewProgramIds())) {
+            errors.put("reviewProgramIds", "Укажите программы, результаты которых проверяет РОП");
+        } else if (!programsExist(request.reviewProgramIds())) {
+            errors.put("reviewProgramIds", PROGRAM_NOT_FOUND);
+        }
+    }
+
+    private void checkManager(Long managerId, Long userId, Map<String, String> errors) {
+        if (managerId == null) {
+            return;
+        }
+        if (managerId.equals(userId)) {
+            errors.put("managerId", "Сотрудник не может быть своим руководителем");
+        } else if (!users.existsById(managerId)) {
+            errors.put("managerId", "Руководитель не найден");
         }
     }
 
